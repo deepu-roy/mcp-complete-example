@@ -1,0 +1,22 @@
+[project]
+name = "recipe-assistant-mcp"
+version = "0.1.0"
+description = "A Model Context Protocol server for recipe search, cooking conversions, and meal planning"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "mcp>=1.26.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+cli = [
+    "mcp[cli]>=1.26.0",
+]
+
+[tool.uv]
+python-preference = "only-system"
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
