@@ -353,6 +353,21 @@ Consider common pantry items and accessibility.
 # Execute the MCP server
 # ============================================================================
 if __name__ == "__main__":
-    # Use stdio for MCP Inspector, streamable-http for direct HTTP access
-    # mcp.run(transport="streamable-http")  # Uncomment for HTTP transport
-    mcp.run()  # Defaults to stdio, works with mcp dev
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Recipe Assistant MCP Server")
+    parser.add_argument(
+        "--http", action="store_true",
+        help="Run as streamable-HTTP server instead of stdio (default: stdio)"
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="HTTP host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="HTTP port (default: 8000)")
+    args = parser.parse_args()
+
+    if args.http:
+        print(f"Starting Recipe MCP server via streamable-HTTP on {args.host}:{args.port}")
+        mcp.settings.host = args.host
+        mcp.settings.port = args.port
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run()  # stdio — default, works with MCP Inspector and subprocess clients

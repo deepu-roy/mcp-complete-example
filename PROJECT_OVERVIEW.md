@@ -16,8 +16,9 @@ mcp-example/
 │   ├── requirements.txt         # Server dependencies
 │   └── pyproject.toml           # Server configuration
 │
-├── client/                      # Recipe REPL Client
-│   ├── recipe_repl.py           # Interactive REPL (558 lines)
+├── client/                      # Recipe Clients
+│   ├── recipe_repl.py           # Interactive REPL — manual tool/resource/prompt explorer
+│   ├── llm_agent.py             # LLM-powered agent — natural language Q&A via LangChain
 │   ├── demo_app.py              # LangChain demo (legacy)
 │   ├── README.md                # Client documentation
 │   ├── CLIENT_SUMMARY.md        # Client implementation details
@@ -117,6 +118,71 @@ python recipe_repl.py
 ```
 
 **Documentation:** See `client/README.md`
+
+---
+
+## 🤖 LLM Agent Client
+
+A second client (`client/llm_agent.py`) that lets you ask **natural language questions**. It uses a LangChain ReAct agent to automatically decide which MCP tools to call, chains multiple tool calls together, and returns a plain-English answer.
+
+### How it works
+
+```
+User question
+     │
+     ▼
+LangChain ReAct Agent (ChatOllama / ChatOpenAI)
+     │  decides which tools to call
+     ▼
+MCP tools  ←──  load_mcp_tools()  ──→  Recipe MCP Server
+     │  results fed back to agent
+     ▼
+Natural language answer
+```
+
+### LLM Backends
+
+| Backend | Config | Default? |
+|---------|--------|----------|
+| Ollama `qwen3:8b` (local) | `llm_agent.py` lines 24–27 | ✅ |
+| OpenAI `gpt-4o-mini` | uncomment lines 30–31 | — |
+
+To switch to OpenAI: comment out the `ChatOllama` block and uncomment the `ChatOpenAI` block — that's the only change needed.
+
+### Quick Start
+
+```bash
+# Prerequisites
+ollama serve
+ollama pull qwen3:8b
+
+# Install new dependencies
+cd client
+source .venv/bin/activate
+pip install -r requirements.txt   # adds langchain-mcp-adapters, langgraph, langchain-ollama
+
+# Interactive chat
+python llm_agent.py
+
+# Scripted multi-tool demo
+python llm_agent.py --demo
+```
+
+### Example questions
+
+```
+You> Find a chicken recipe and suggest a wine pairing for it
+You> Convert 3 cups to ml and scale from 4 to 7 servings
+You> What random recipe can I make tonight?
+You> How long to roast a 5-lb chicken at 350°F?
+You> Search for vegetarian lentil recipes and show me details of the first result
+```
+
+### Technologies
+- **LLM:** Ollama (`qwen3:8b`) via `langchain-ollama` — or OpenAI via `langchain-openai`
+- **Agent:** LangGraph `create_react_agent` (ReAct loop)
+- **Tool loading:** `langchain-mcp-adapters` — converts MCP tools to LangChain tools automatically
+- **New dependencies:** `langchain-mcp-adapters`, `langgraph`, `langchain-ollama`
 
 ---
 
@@ -238,6 +304,8 @@ This project demonstrates:
 - ✅ Resource reading
 - ✅ Prompt generation
 - ✅ Feature discovery (list_tools, list_resources, list_prompts)
+- ✅ LLM-driven tool selection via LangChain ReAct agent
+- ✅ Multi-tool chaining for complex natural language queries
 
 ### Best Practices
 - ✅ Cohesive theme design

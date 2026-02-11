@@ -1,110 +1,154 @@
-# Recipe Assistant MCP Demo
+# Recipe Assistant — MCP Demo
 
-A complete demonstration of the Model Context Protocol (MCP) with a cohesive recipe and cooking theme.
-
-## Overview
-
-This repository contains a working MCP server and interactive client showcasing:
-- **8 Recipe Tools** - Search recipes, convert measurements, scale ingredients, suggest wine pairings
-- **4 Resources** - Favorites, dietary preferences, conversion tables, cached recipes
-- **3 Prompts** - Meal planning, recipe formatting, ingredient substitutions
-
-## Project Structure
-
-```
-mcp-example/
-├── server/          # Recipe MCP Server (FastMCP)
-│   └── recipe_server.py - 8 tools, 4 resources, 3 prompts
-│
-├── client/          # Interactive REPL Client
-│   └── recipe_repl.py - Color-coded menu, example tests, full demo
-│
-└── README.md        # This file
-```
-
-## Quick Start
-
-### 1. Start the Server
-
-```bash
-cd server
-source .venv/bin/activate
-pip install -r requirements.txt
-python recipe_server.py
-```
-
-### 2. Run the Client (in another terminal)
-
-```bash
-cd client
-source .venv/bin/activate
-pip install -r requirements.txt
-python recipe_repl.py
-```
-
-### 3. Try the Demo
-
-In the REPL menu, select **Option 4** (Run Full Demo) to see all features in action.
-
-## Features
-
-### Server (MCP Provider)
-- External API integration (TheMealDB)
-- Calculation tools (measurement conversion, recipe scaling)
-- Logic-based tools (wine pairing, cooking time estimation)
-- Static and parameterized resources
-- Prompt templates for meal planning
-
-### Client (MCP Consumer)
-- Interactive REPL with color-coded output
-- Pre-filled examples for easy testing
-- Resource browser
-- Prompt generator
-- Automated demo mode
-
-## Documentation
-
-- **Server Guide:** `server/README.md`
-- **Client Guide:** `client/README.md`
-- **Quick Start:** `server/QUICK_START.md` and `client/QUICK_START.md`
-- **Architecture:** `server/CLAUDE.md`
-- **Project Overview:** `PROJECT_OVERVIEW.md`
-
-## Technologies
-
-- **MCP Framework:** FastMCP (server), MCP Python SDK (client)
-- **Transport:** stdio
-- **External API:** TheMealDB (free, no authentication)
-- **Language:** Python 3.10+
-
-## What You Can Do
-
-**Test Tools:**
-- Convert 2 cups to milliliters
-- Scale recipe from 4 to 8 servings
-- Get wine pairing for Grilled Salmon
-- Search for chicken recipes
-- Calculate cooking time
-
-**Browse Resources:**
-- View favorite recipes
-- Check dietary restrictions
-- Access conversion tables
-
-**Generate Prompts:**
-- Create 3-day vegetarian meal plan
-- Format recipe data
-- Find ingredient substitutions
-
-## Requirements
-
-- Python 3.10 or higher
-- Internet connection (for recipe API calls)
-
-## License
-
-Educational and demonstration purposes.
+A complete [Model Context Protocol](https://modelcontextprotocol.io/) demo with a recipe/cooking theme.
+**Server** exposes 8 tools, 4 resources, and 3 prompts. **Two clients** let you explore them manually or via an LLM agent.
 
 ---
 
-**Built with the Model Context Protocol**
+## TL;DR — get running in 60 seconds
+
+```bash
+# Terminal 1 — server (stdio, auto-used by clients)
+cd server && uv sync && source .venv/bin/activate
+python recipe_server.py
+
+# Terminal 2 — manual REPL explorer
+cd client && uv sync && source .venv/bin/activate
+python recipe_repl.py
+
+# Terminal 2 — OR: LLM agent (needs Ollama running)
+ollama pull qwen3:8b
+python llm_agent.py
+```
+
+---
+
+## Two transport modes
+
+| Mode | Server command | Client flag |
+|------|---------------|-------------|
+| **stdio** (default) | `python recipe_server.py` | _(none — client spawns server automatically)_ |
+| **Streamable HTTP** | `python recipe_server.py --http` | `--http` |
+
+```bash
+# HTTP mode example
+python recipe_server.py --http            # default: 127.0.0.1:8000
+python recipe_server.py --http --port 9000 --host 0.0.0.0
+
+python llm_agent.py --http                # connects to http://127.0.0.1:8000/mcp
+python llm_agent.py --http --url http://my-server:9000/mcp
+```
+
+---
+
+## Two clients
+
+### `recipe_repl.py` — interactive menu explorer
+Manually browse tools, resources, and prompts with pre-filled examples.
+```bash
+python recipe_repl.py          # connect via stdio
+```
+Select **Option 4** for a full automated demo.
+
+### `llm_agent.py` — LLM-powered natural language agent
+Ask questions in plain English; the agent calls the right tools automatically.
+```bash
+python llm_agent.py            # stdio, interactive chat
+python llm_agent.py --demo     # scripted multi-tool demo
+python llm_agent.py --http     # HTTP transport
+```
+Example questions:
+```
+Find a chicken recipe and suggest a wine pairing
+Convert 3 cups to ml and scale from 4 to 7 servings
+How long to roast a 5-lb chicken at 350°F?
+```
+Switch LLM backend by editing the top of `llm_agent.py` (Ollama default, OpenAI commented out).
+
+---
+
+## What the server exposes
+
+| Type | Items |
+|------|-------|
+| **Tools** | `search_recipes`, `get_recipe_details`, `get_random_recipe`, `convert_measurement`, `scale_recipe`, `calculate_cooking_time`, `suggest_wine_pairing`, `calculate_calories_per_serving` |
+| **Resources** | `recipes://favorites`, `recipes://dietary-restrictions`, `recipes://recipe/{id}`, `recipes://conversion-table` |
+| **Prompts** | `meal_plan_generator`, `recipe_formatter`, `substitution_suggester` |
+
+---
+
+## Stack
+
+- Python 3.10+ · FastMCP · MCP Python SDK
+- LangChain + `langchain-mcp-adapters` · Ollama `qwen3:8b` (or OpenAI)
+- [TheMealDB API](https://www.themealdb.com/api.php) — free, no auth required
+
+---
+
+## Adding to an MCP host (VS Code, Claude Desktop, …)
+
+### VS Code
+
+Add to your **User Settings JSON** (`Cmd+Shift+P` → _Open User Settings (JSON)_):
+
+**stdio** — VS Code spawns the server automatically:
+```json
+{
+  "mcp": {
+    "servers": {
+      "recipe-assistant": {
+        "type": "stdio",
+        "command": "python",
+        "args": ["/absolute/path/to/mcp-example/server/recipe_server.py"],
+        "env": {}
+      }
+    }
+  }
+}
+```
+
+**Streamable HTTP** — start the server first, then point VS Code at it:
+```bash
+# start server (keep running)
+cd server && python recipe_server.py --http
+```
+```json
+{
+  "mcp": {
+    "servers": {
+      "recipe-assistant": {
+        "type": "http",
+        "url": "http://127.0.0.1:8000/mcp"
+      }
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "recipe-assistant": {
+      "command": "python",
+      "args": ["/absolute/path/to/mcp-example/server/recipe_server.py"]
+    }
+  }
+}
+```
+
+Restart Claude Desktop — the recipe tools will appear automatically in the tools panel.
+
+> **Tip:** Use the absolute path to the `python` inside the venv for a self-contained setup:
+> `"/absolute/path/to/mcp-example/server/.venv/bin/python"`
+
+---
+
+## Detailed docs
+
+- [`server/README.md`](server/README.md) — server setup, flags, tools reference
+- [`client/README.md`](client/README.md) — client usage, LLM agent, transport modes
+- [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md) — architecture and learning objectives

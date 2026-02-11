@@ -6,6 +6,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=1.26.0",
+    "langchain",
+    "langchain-mcp-adapters",
+    "langchain-ollama",
+    # "langchain-openai",  # uncomment for OpenAI backend
 ]
 
 [project.optional-dependencies]
@@ -15,6 +19,9 @@ dev = [
 
 [tool.uv]
 python-preference = "only-system"
+
+[tool.setuptools]
+py-modules = ["recipe_repl", "llm_agent"]
 
 [build-system]
 requires = ["setuptools>=45", "wheel"]
